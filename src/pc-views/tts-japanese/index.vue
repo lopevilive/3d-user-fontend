@@ -60,6 +60,7 @@ const text = ref('')
 const loading = ref(false)
 const audioBase64 = ref('')
 const audioUrl = ref('')
+const audioFileName = ref('')
 const audioRef = ref()
 
 const charCount = computed(() => text.value.trim().length)
@@ -91,6 +92,27 @@ const toAudioSrc = (base64) => {
   return `data:audio/mpeg;base64,${base64}`
 }
 
+// 取后端返回的文件名（用于下载时的 link.download）
+const extractFileName = (res) => {
+  const candidates = [
+    res?.data?.fileName,
+    res?.data?.filename,
+    res?.data?.data?.fileName,
+    res?.fileName
+  ]
+  for (const name of candidates) {
+    if (typeof name === 'string' && name) return name
+  }
+  return ''
+}
+
+const getDownloadName = () => {
+  const name = audioFileName.value
+  if (!name) return `tts_${Date.now()}.mp3`
+  // 后端文件名没有后缀时补上 .mp3
+  return /\.\w+$/.test(name) ? name : `${name}.mp3`
+}
+
 const generateHandle = async () => {
   const content = text.value.trim()
   if (!content) {
@@ -102,6 +124,7 @@ const generateHandle = async () => {
   loading.value = true
   audioBase64.value = ''
   audioUrl.value = ''
+  audioFileName.value = ''
 
   try {
     const res = await ttsJapaneseByTRTC({ text: content })
@@ -109,10 +132,11 @@ const generateHandle = async () => {
     if (!base64) throw new Error(res?.msg || '接口未返回音频数据')
     audioBase64.value = base64
     audioUrl.value = toAudioSrc(base64)
+    audioFileName.value = extractFileName(res)
     await nextTick()
     // 尝试自动播放（失败则用户可手动点击播放器）
-    const playPromise = audioRef.value?.play?.()
-    if (playPromise?.catch) playPromise.catch(() => {})
+    // const playPromise = audioRef.value?.play?.()
+    // if (playPromise?.catch) playPromise.catch(() => {})
     Message.success('语音合成成功')
   } catch (e) {
     console.error(e)
@@ -134,7 +158,7 @@ const downloadHandle = () => {
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
-    link.download = `tts_${Date.now()}.mp3`
+    link.download = getDownloadName()
     document.body.appendChild(link)
     link.click()
     document.body.removeChild(link)
