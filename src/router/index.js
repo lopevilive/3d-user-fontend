@@ -202,6 +202,12 @@ const router = createRouter({
           path: 'batch-upload',
           name: 'batch-upload',
           component: () => import('@/pc-views/batch-upload-product/index.vue')
+        },
+        {
+          path: 'tts-japanese',
+          name: 'tts-japanese',
+          component: () => import('@/pc-views/tts-japanese/index.vue'),
+          meta: {title: '日语文字转语音'}
         }
       ]
     },

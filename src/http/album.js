@@ -181,3 +181,8 @@ export const fetchBatchUploadTask = (payload) => {
 export const fetchViewRecord = (payload) => {
   return post(`${album}FetchViewRecord`, payload)
 }
+
+// 日语文字转语音：不存 COS，直接返回 base64 音频，不需要鉴权
+export const ttsJapaneseByTRTC = (payload) => {
+  return post(`${album}TtsJapaneseByTRTC`, payload)
+}
