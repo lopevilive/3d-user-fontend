@@ -89,6 +89,19 @@ export const getSuffix = (str) => {
 
 export const replaceCDN = (str) =>{
   if (!str) return ''
+  // 文件名格式为 `${shopId}_${type}_${hash}.${ext}`，如 5_3_f8c8ab7605037da6bc647bc97aa9fb96.png → shopId 为 5
+  const path = str.split('?')[0]
+  const fileName = path.substring(path.lastIndexOf('/') + 1)
+  const match = /^(\d+)_/.exec(fileName)
+  const shopId = match ? +match[1] : 0
+
+  // 走新 CDN 域名（cdn.xiaoguoxx.cn）的 shopId 列表，按需在此补充
+  const CDN_XX_SHOP_IDS = [8]
+  // 指定店铺：替换为 cdn.xiaoguoxx.cn（兼容原始 COS 域名与旧 CDN 域名两种来源）
+  if (CDN_XX_SHOP_IDS.includes(shopId)) {
+    return str.replace(/upload-\d+\.cos\.ap-guangzhou\.myqcloud\.com|cdn\.xiaoguoyun\.top/, 'cdn.xiaoguoxx.cn')
+  }
+  // 其他店铺：默认走旧逻辑
   const ret = str.replace(/upload-\d+\.cos\.ap-guangzhou\.myqcloud\.com/, 'cdn.xiaoguoyun.top')
   return ret
 }
@@ -188,7 +201,7 @@ export const viewLog = new ViewLog()
 
 export const priceReg = /(^[1-9]\d*(\.\d{1,2})?$)|(^0(\.\d{1,2})?$)/
 
-// export const emojiReg = /[\uD83C|\uD83D|\uD83E][\uDC00-\uDFFF][\u200D|\uFE0F]|[\uD83C|\uD83D|\uD83E][\uDC00-\uDFFF]|[0-9|*|#]\uFE0F\u20E3|[0-9|#]\u20E3|[\u203C-\u3299]\uFE0F\u200D|[\u203C-\u3299]\uFE0F|[\u2122-\u2B55]|\u303D|[\A9|\AE]\u3030|\uA9|\uAE|\u3030/ig
+// emoji-regex
 export const emojiReg = /\p{Extended_Pictographic}/gu
 export const mobileRegex = /(Mobile|Android|iPhone|iPod|HarmonyOS|BlackBerry|IEMobile|Windows Phone)/i
 
